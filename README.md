@@ -150,11 +150,11 @@ El archivo APK de distribución se publica en la sección Releases de GitHub par
 
 ## 10. Datos
 
-PerfumeMatch utiliza Firebase como plataforma de servicios en la nube. Implementa Firebase Authentication para la autenticación de usuarios y Cloud Firestore como base de datos NoSQL.
+PerfumeMatch utiliza Firebase como plataforma de servicios en la nube. Implementa Firebase Authentication para el registro e inicio de sesión de usuarios y Cloud Firestore como base de datos NoSQL.
 
 ### Firebase Authentication
 
-Se utiliza para registrar e iniciar sesión mediante correo electrónico y contraseña. Cada usuario cuenta con un identificador único (UID), que permite relacionar su información con los documentos almacenados en Firestore.
+Se utiliza para registrar e iniciar sesión mediante correo electrónico y contraseña. Cada usuario cuenta con un identificador único (UID). Las contraseñas son administradas por Firebase Authentication y no se almacenan en la colección de usuarios de Firestore.
 
 ### Cloud Firestore
 
@@ -164,20 +164,20 @@ La aplicación utiliza la siguiente estructura de colecciones y documentos:
 
 Cada documento tiene como identificador el UID del usuario autenticado.
 
-Ruta: `users/{userId}`
+Ruta: `users/{uid}`
 
-Campos:
-- `nombre`: nombre del usuario.
+Campos almacenados:
+- `nombre`: nombre completo del usuario.
 - `correo`: correo electrónico del usuario.
-- `fechaRegistro`: fecha y hora de registro, generada mediante `FieldValue.serverTimestamp()`.
+- `fechaRegistro`: fecha y hora del registro, generada mediante `FieldValue.serverTimestamp()`.
 
 **Subcolección `favoritos`**
 
-Cada usuario tiene su propia subcolección de perfumes favoritos.
+Cada usuario tiene su propia subcolección para almacenar los perfumes que ha marcado como favoritos.
 
 Ruta: `users/{uid}/favoritos/{perfumeId}`
 
-Cada documento almacena los siguientes campos:
+Campos almacenados:
 - `nombre`: nombre del perfume.
 - `marca`: marca del perfume.
 - `genero`: clasificación de género.
@@ -188,16 +188,21 @@ Cada documento almacena los siguientes campos:
 - `precio`: precio del perfume.
 - `imagen`: referencia de imagen del perfume.
 - `descripcion`: descripción del perfume.
-- `fechaAgregado`: fecha y hora en que se agregó a favoritos.
+- `fechaAgregado`: fecha y hora en que se agregó a favoritos, generada mediante `FieldValue.serverTimestamp()`.
 
-El identificador del documento favorito se genera a partir de la marca y el nombre del perfume.
+El identificador de cada favorito se genera a partir de la marca y el nombre del perfume, convirtiéndolos a minúsculas y reemplazando los caracteres no alfanuméricos por guiones bajos.
+
+### Operaciones de datos
+
+La aplicación permite:
+- Registrar usuarios y guardar su información en Firestore.
+- Consultar los perfumes favoritos de cada usuario.
+- Agregar perfumes a favoritos.
+- Eliminar perfumes de favoritos.
 
 ### Seguridad y acceso
 
-Las reglas de seguridad de Firestore restringen la lectura y escritura de los documentos de cada usuario. Para acceder a su perfil y favoritos, el usuario debe estar autenticado y su UID debe coincidir con el identificador de la ruta correspondiente.
-
-De esta manera, cada usuario administra sus propios datos y su lista de perfumes favoritos.
-
+La autenticación se realiza mediante Firebase Authentication. Cada usuario utiliza su UID para acceder a su documento y a su subcolección de favoritos. Las reglas de seguridad de Firestore deben restringir el acceso a los datos de acuerdo con el UID del usuario autenticado.
 ---
 
 **Proyecto académico: PerfumeMatch**  
